@@ -1,0 +1,11 @@
+Настройки GitHub Pages для Tw1gss
+
+Адрес после публикации: https://olgasakun72-bot.github.io/TwigssVPN/
+
+1. Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+2. Settings -> General -> Change visibility -> Public (Pages из приватных репозиториев на бесплатном плане недоступен)
+3. Actions -> Deploy to GitHub Pages -> Run workflow
+
+Статус: воркфлоу собирает dist/ на каждый пуш в main (последний run — success),
+публикация ждёт включения Pages. Токен интеграции не может менять настройки
+Pages/видимость (403 Resource not accessible by integration).

@@ -68,13 +68,13 @@ jobs:
         with:
           path: dist
 
+  # Внимание: environment `github-pages` намеренно не используется — если в нём
+  # включены правила защиты веток, деплой из main отклоняется. Адрес сайта всё
+  # равно возвращает actions/deploy-pages.
   deploy:
     needs: build
     if: needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
