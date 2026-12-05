@@ -15,13 +15,14 @@
 Одноразовая настройка в репозитории:
 
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-   Воркфлоу пытается включить Pages сам (`enablement: true` в
-   `configure-pages`); если прав не хватает, сборка всё равно проходит, а в
-   Summary висит инструкция. После включения — Actions → «Deploy to GitHub Pages»
-   → **Run workflow**.
-2. Если нужно — **Settings → General → Change visibility → Public**: GitHub Pages
-   недоступен для приватных репозиториев на бесплатном плане. Внутренние Pages
-   для приватных репозиториев доступны только на GitHub Enterprise Cloud.
+   Это единственный шаг, который нужно сделать руками: токен интеграции не может
+   менять настройки Pages (403), хотя внутри Actions у сборки есть права на
+   `pages: write`. Воркфлоу сам проверяет источник и пишет в Summary, если Pages
+   остаётся в режиме «Deploy from a branch».
+2. После переключения — Actions → «Deploy to GitHub Pages» → **Run workflow**
+   (или любой пуш в `main`).
+Репозиторий должен быть публичным: Pages для приватных репозиториев доступен
+только на GitHub Enterprise Cloud.
 
 Деплой публикует только содержимое `dist/` — исходники и история коммитов
 на GitHub Pages не выкладываются.
