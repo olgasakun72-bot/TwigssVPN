@@ -34,16 +34,23 @@ jobs:
         run: npm run build -- --base "/${GITHUB_REPOSITORY#*/}/"
 
       - name: Переключить Pages на сборку через Actions
+        id: switch
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice title=Секрет PAGES_TOKEN не задан::Pages остаётся в режиме legacy. Добавьте PAT с правом pages:write в Settings -> Secrets and variables -> Actions (имя: PAGES_TOKEN) или переключите источник вручную: Settings -> Pages -> Source: GitHub Actions."
+            exit 0
+          fi
           current=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>/dev/null || echo "none")
           echo "Текущий источник Pages: $current"
           if [ "$current" != "workflow" ]; then
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow >/dev/null \
-              && echo "Источник Pages переключён на Actions." \
-              || echo "::notice title=Не удалось переключить Pages::Нужен один клик: Settings -> Pages -> Source: GitHub Actions."
+            if gh api -X PUT "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow >/dev/null; then
+              echo "Источник Pages переключён на Actions."
+            else
+              echo "::warning title=Не удалось переключить Pages::PAT не имеет прав на Pages."
+            fi
           fi
 
       # Пытаемся включить Pages в режиме «сборка через Actions». Если у токена нет
@@ -97,13 +104,16 @@ jobs:
         with:
           path: dist
 
-  # Внимание: environment `github-pages` намеренно не используется — если в нём
-  # включены правила защиты веток, деплой из main отклоняется. Адрес сайта всё
-  # равно возвращает actions/deploy-pages.
+  # actions/deploy-pages требует environment (иначе 400 Missing environment).
+  # Если в окружении включена branch policy только для другой ветки, деплой из main
+  # отклонится — тогда эту политику нужно ослабить в Settings -> Environments.
   deploy:
     needs: build
     if: needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
