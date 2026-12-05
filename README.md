@@ -15,12 +15,19 @@
 Одноразовая настройка в репозитории:
 
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-   Это единственный шаг, который нужно сделать руками: токен интеграции не может
-   менять настройки Pages (403), хотя внутри Actions у сборки есть права на
-   `pages: write`. Воркфлоу сам проверяет источник и пишет в Summary, если Pages
-   остаётся в режиме «Deploy from a branch».
-2. После переключения — Actions → «Deploy to GitHub Pages» → **Run workflow**
+   Без этого шага Pages остаётся в режиме «Deploy from a branch» и публикует
+   корень ветки вместо собранного сайта. Токен интеграции и токен Actions не
+   могут менять эту настройку (403).
+2. **Settings → Environments → github-pages → Deployment branches**: разрешить
+   ветку `main` (или убрать ограничение). По умолчанию там может оказаться
+   политика «только выбранные ветки».
+3. После переключения — Actions → «Deploy to GitHub Pages» → **Run workflow**
    (или любой пуш в `main`).
+
+Опционально: если хочется, чтобы воркфлоу сам переключал источник Pages,
+добавьте секрет `PAGES_TOKEN` — personal access token с правом `pages: write`
+(Settings → Secrets and variables → Actions). Без секрета шаг переключения
+просто пропускается с подсказкой в логе.
 Репозиторий должен быть публичным: Pages для приватных репозиториев доступен
 только на GitHub Enterprise Cloud.
 
