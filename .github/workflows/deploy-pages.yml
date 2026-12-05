@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.state.outputs.ready }}
     steps:
       - uses: actions/checkout@v7
 
@@ -31,20 +33,44 @@ jobs:
         # Проектная страница живёт по адресу /<repo>/, поэтому base задаём из имени репозитория.
         run: npm run build -- --base "/${GITHUB_REPOSITORY#*/}/"
 
-      # Если Pages ещё не включён, включаем его в режиме «сборка через Actions»
-      # (нужен параметр `enablement` в configure-pages). Если прав не хватает —
-      # шаг падает, и ниже видно понятное сообщение.
+      # Пытаемся включить Pages в режиме «сборка через Actions». Если у токена нет
+      # прав (или Pages недоступен для приватного репозитория) — не валим сборку,
+      # а показываем инструкцию в Summary.
       - id: pages
         uses: actions/configure-pages@v6
+        continue-on-error: true
         with:
           enablement: true
 
+      - id: state
+        name: Проверить, готов ли Pages
+        run: |
+          if [ "${{ steps.pages.outcome }}" = "success" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Pages подключён — публикуем." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Pages не включён::Сайт собран, но не опубликован. Включите Settings → Pages → Source: GitHub Actions (для приватного репозитория на бесплатном плане Pages недоступен)."
+            {
+              echo "### Сайт собран, но не опубликован"
+              echo
+              echo "GitHub Pages не включён для этого репозитория."
+              echo
+              echo "1. Settings → Pages → Build and deployment → **Source: GitHub Actions**."
+              echo "2. Если репозиторий приватный: Settings → General → **Change visibility** → Public"
+              echo "   (Pages из приватных репозиториев доступен не на всех тарифах)."
+              echo "3. Перезапустите этот воркфлоу (Actions → Deploy to GitHub Pages → Run workflow)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/upload-pages-artifact@v5
+        if: steps.state.outputs.ready == 'true'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -57,4 +83,3 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: echo "Сайт опубликован — $PAGE_URL"
-
