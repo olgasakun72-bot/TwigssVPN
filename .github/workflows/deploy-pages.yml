@@ -33,6 +33,19 @@ jobs:
         # Проектная страница живёт по адресу /<repo>/, поэтому base задаём из имени репозитория.
         run: npm run build -- --base "/${GITHUB_REPOSITORY#*/}/"
 
+      - name: Переключить Pages на сборку через Actions
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>/dev/null || echo "none")
+          echo "Текущий источник Pages: $current"
+          if [ "$current" != "workflow" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow >/dev/null \
+              && echo "Источник Pages переключён на Actions." \
+              || echo "::notice title=Не удалось переключить Pages::Нужен один клик: Settings -> Pages -> Source: GitHub Actions."
+          fi
+
       # Пытаемся включить Pages в режиме «сборка через Actions». Если у токена нет
       # прав (или Pages недоступен для приватного репозитория) — не валим сборку,
       # а показываем инструкцию в Summary.
@@ -44,22 +57,38 @@ jobs:
 
       - id: state
         name: Проверить, готов ли Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ steps.pages.outcome }}" = "success" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Pages подключён — публикуем." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Pages не включён::Сайт собран, но не опубликован. Включите Settings → Pages → Source: GitHub Actions (для приватного репозитория на бесплатном плане Pages недоступен)."
+          ready() { echo "ready=$1" >> "$GITHUB_OUTPUT"; }
+
+          if [ "${{ steps.pages.outcome }}" != "success" ]; then
+            ready false
+            echo "::warning title=Pages не включён::Сайт собран, но не опубликован: включите Settings -> Pages -> Source: GitHub Actions."
             {
               echo "### Сайт собран, но не опубликован"
               echo
               echo "GitHub Pages не включён для этого репозитория."
               echo
-              echo "1. Settings → Pages → Build and deployment → **Source: GitHub Actions**."
-              echo "2. Если репозиторий приватный: Settings → General → **Change visibility** → Public"
-              echo "   (Pages из приватных репозиториев доступен не на всех тарифах)."
-              echo "3. Перезапустите этот воркфлоу (Actions → Deploy to GitHub Pages → Run workflow)."
+              echo "1. Settings -> Pages -> Build and deployment -> **Source: GitHub Actions**."
+              echo "2. Если репозиторий приватный — Pages для него на бесплатном плане недоступен."
+              echo "3. Перезапустите воркфлоу: Actions -> Deploy to GitHub Pages -> Run workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>/dev/null)" = "workflow" ]; then
+            ready true
+            echo "Pages подключён (build_type: workflow) — публикуем." >> "$GITHUB_STEP_SUMMARY"
+          else
+            ready false
+            echo "::warning title=Pages в режиме legacy::Источник сборки — ветка, а не Actions. Нужно Settings -> Pages -> Source: GitHub Actions."
+            {
+              echo "### Pages работает в режиме legacy"
+              echo
+              echo "Сейчас Pages публикует содержимое ветки, а не собранный сайт."
+              echo "Переключите источник: **Settings -> Pages -> Source: GitHub Actions.**"
+              echo "После этого сайт будет собираться этим воркфлоу в подпапке /${GITHUB_REPOSITORY#*/}/."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
