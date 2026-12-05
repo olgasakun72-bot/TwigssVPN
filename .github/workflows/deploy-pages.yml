@@ -33,6 +33,19 @@ jobs:
         # Проектная страница живёт по адресу /<repo>/, поэтому base задаём из имени репозитория.
         run: npm run build -- --base "/${GITHUB_REPOSITORY#*/}/"
 
+      - name: Переключить Pages на сборку через Actions
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>/dev/null || echo "none")
+          echo "Текущий источник Pages: $current"
+          if [ "$current" != "workflow" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow >/dev/null \
+              && echo "Источник Pages переключён на Actions." \
+              || echo "::notice title=Не удалось переключить Pages::Нужен один клик: Settings -> Pages -> Source: GitHub Actions."
+          fi
+
       # Пытаемся включить Pages в режиме «сборка через Actions». Если у токена нет
       # прав (или Pages недоступен для приватного репозитория) — не валим сборку,
       # а показываем инструкцию в Summary.
