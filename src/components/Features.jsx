@@ -42,7 +42,7 @@ const CARDS = [
   {
     icon: Core,
     title: "Своё ядро",
-    text: "Работает само по себе. Качать ciadpi.exe отдельно и прописывать аргументы не нужно.",
+    text: "Работает само по себе: отдельный ciadpi.exe качать и прописывать аргументы не нужно. Сейчас ядро доделывается.",
   },
   {
     icon: Split,
@@ -57,7 +57,7 @@ const CARDS = [
   {
     icon: Feather,
     title: "Лёгкий вес",
-    text: "Готовый exe запускается сразу, без установки библиотек. Python и правка реестра не нужны.",
+    text: "Соберём один exe: запуск сразу, без установки библиотек, Python и правки реестра.",
   },
 ];
 
@@ -101,7 +101,7 @@ export default function Features() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
         {CARDS.map(({ icon: Icon, title, text }) => (
           <div key={title} className="card p-5 transition-colors hover:border-[#343841]">

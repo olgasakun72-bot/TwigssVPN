@@ -1,12 +1,11 @@
 import { useId, useRef, useState } from "react";
 import { site } from "../config.js";
-import { Section, SectionHead, ButtonPrimary, Eyebrow } from "./ui.jsx";
-import { CheckIcon, DownloadIcon, ArrowIcon, GithubIcon } from "./Icons.jsx";
+import { Section, SectionHead, DownloadButton, Eyebrow } from "./ui.jsx";
+import { CheckIcon, ArrowIcon, GithubIcon } from "./Icons.jsx";
 
 const FREE = [
   "Локальный обход DPI (Windows)",
   "Свой SOCKS5-порт, по умолчанию 127.0.0.1:1080",
-  "Питомец Твигс на рабочем столе",
   "Подключение своей модели Ollama",
   "Стратегии: split_tcp, split_tls, disorder, oob",
 ];
@@ -106,19 +105,17 @@ export default function Pricing() {
         note="Платить пока не за что: серверов нет, данные никуда не уходят. Платный тариф появится вместе с серверами, а не раньше."
       />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Free */}
         <div className="card relative flex flex-col p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-[16px] font-medium text-text">Бесплатно</h3>
               <p className="mono mt-1 text-[11px] uppercase tracking-[0.1em] text-dim">
-                сейчас
+                сейчас · сборка в разработке
               </p>
             </div>
-            <span className="mono rounded border border-accent/30 bg-accent/[0.07] px-2 py-[3px] text-[10.5px] text-accent">
-              доступно
-            </span>
+
           </div>
 
           <div className="mt-5 flex items-baseline gap-2">
@@ -135,11 +132,8 @@ export default function Pricing() {
             ))}
           </ul>
 
-          <div className="mt-6 flex flex-col gap-2 pt-1">
-            <ButtonPrimary href={site.download} className="w-full py-2.5">
-              <DownloadIcon size={15} />
-              Скачать
-            </ButtonPrimary>
+          <div className="mt-auto flex flex-col gap-2 pt-7">
+            <DownloadButton className="w-full py-2.5" />
             <a
               href={site.repo}
               target="_blank"
@@ -186,8 +180,8 @@ export default function Pricing() {
             ))}
           </ul>
 
-          <div className="mt-6 border-t border-line pt-1">
-            <Eyebrow className="mb-0 mt-4">Узнать о запуске</Eyebrow>
+          <div className="mt-auto border-t border-line pt-5">
+            <Eyebrow className="mb-0">Узнать о запуске</Eyebrow>
             <Waitlist />
           </div>
         </div>

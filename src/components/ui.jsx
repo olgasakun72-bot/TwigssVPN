@@ -1,5 +1,6 @@
 import { site } from "../config.js";
 import { MARK_PATH, MARK_VIEWBOX } from "../markPath.js";
+import { ClockIcon } from "./Icons.jsx";
 
 export function Section({ id, children, className = "" }) {
   return (
@@ -44,6 +45,46 @@ export function ButtonPrimary({ href, children, className = "", ...rest }) {
   );
 }
 
+/**
+ * Кнопка скачивания. Пока публичных сборок нет — она не притворяется ссылкой,
+ * а честно показывает статус.
+ */
+export function DownloadButton({ className = "", size = "lg", showHint = true }) {
+  const big = size === "lg";
+  if (site.downloadAvailable && site.download) {
+    return (
+      <a
+        href={site.download}
+        target="_blank"
+        rel="noreferrer"
+        className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 py-2.5 font-medium text-[#0b1411] transition-colors hover:bg-[#4ade9f] ${
+          big ? "text-[14.5px]" : "text-[13.5px]"
+        } ${className}`}
+      >
+        Скачать для Windows (.exe)
+      </a>
+    );
+  }
+  return (
+    <span
+      role="link"
+      aria-disabled="true"
+      title="Публичных сборок пока нет"
+      className={`inline-flex cursor-not-allowed select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line bg-[#1c1f25] font-medium text-muted ${
+        big ? "px-4 py-2.5 text-[14px]" : "px-3.5 py-2 text-[13.5px]"
+      } ${className}`}
+    >
+      <ClockIcon size={big ? 15 : 14} className="text-dim" />
+      В разработке
+      {showHint && (
+        <span className="hidden text-[11px] font-normal text-dim sm:inline">
+          · сборок пока нет
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function ButtonGhost({ href, children, className = "", ...rest }) {
   return (
     <a
@@ -78,7 +119,7 @@ export function Logo({ href = "#top", size = 26 }) {
       <span className="mono text-[17px] font-medium tracking-tight text-text">
         Tw1gss
       </span>
-      <span className="mono rounded border border-line px-1.5 py-[1px] text-[10px] uppercase tracking-wide text-dim">
+      <span className="mono hidden rounded border border-line px-1.5 py-[1px] text-[10px] uppercase tracking-wide text-dim min-[360px]:inline-block">
         beta
       </span>
     </a>

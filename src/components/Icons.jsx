@@ -37,6 +37,13 @@ export const CheckIcon = ({ size = 13, className = "" }) => (
   </svg>
 );
 
+export const ClockIcon = ({ size = 14, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" className={className} aria-hidden="true" {...base}>
+    <circle cx="8" cy="8" r="5.8" />
+    <path d="M8 4.8V8l2.2 1.4" />
+  </svg>
+);
+
 export const ChevronIcon = ({ size = 14, className = "" }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" className={className} aria-hidden="true" {...base}>
     <path d="m4 6 4 4 4-4" />

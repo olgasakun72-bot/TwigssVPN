@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { nav, site } from "../config.js";
-import { GithubIcon, DownloadIcon } from "./Icons.jsx";
-import { Logo } from "./ui.jsx";
+import { GithubIcon } from "./Icons.jsx";
+import { DownloadButton, Logo } from "./ui.jsx";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -45,15 +45,9 @@ export default function Header() {
             <GithubIcon size={16} />
             GitHub
           </a>
-          <a
-            href={site.download}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-[13.5px] font-medium text-[#0b1411] transition-colors hover:bg-[#4ade9f]"
-          >
-            <DownloadIcon size={14} />
-            Скачать
-          </a>
+          <div className="hidden sm:block">
+            <DownloadButton size="sm" showHint={false} />
+          </div>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -89,6 +83,9 @@ export default function Header() {
             >
               <GithubIcon size={15} /> GitHub
             </a>
+            <div className="border-t border-[#1f2228] py-3">
+              <DownloadButton size="sm" className="w-full" />
+            </div>
           </nav>
         </div>
       )}

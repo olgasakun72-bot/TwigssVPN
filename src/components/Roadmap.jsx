@@ -1,12 +1,12 @@
 import { Section, SectionHead } from "./ui.jsx";
-import { LinuxIcon, AppleIcon, AndroidIcon, WindowsIcon, CheckIcon } from "./Icons.jsx";
+import { LinuxIcon, AppleIcon, AndroidIcon, WindowsIcon, CheckIcon, ClockIcon } from "./Icons.jsx";
 
 const STEPS = [
   {
     tag: "Сейчас",
     version: "v0.x",
     state: "live",
-    title: "Бесплатный локальный DPI-прокси",
+    title: "Локальный DPI-прокси",
     items: [
       "Десктопное приложение для Windows",
       "Тестовые сборки под Linux, macOS и Android",
@@ -39,8 +39,8 @@ const ICONS = { windows: WindowsIcon, linux: LinuxIcon, apple: AppleIcon, androi
 function State({ state, version }) {
   if (state === "live") {
     return (
-      <span className="mono inline-flex items-center gap-1.5 rounded border border-accent/30 bg-accent/[0.07] px-2 py-[3px] text-[10.5px] text-accent">
-        <span className="size-[5px] rounded-full bg-accent" /> доступно
+      <span className="mono inline-flex items-center gap-1.5 rounded border border-line bg-[#1c1f25] px-2 py-[3px] text-[10.5px] text-muted">
+        <ClockIcon size={10} /> в разработке
       </span>
     );
   }
@@ -64,7 +64,7 @@ export default function Roadmap() {
       <SectionHead
         eyebrow="Roadmap"
         title="Куда движется проект"
-        note="Три шага. Без дат, потому что это один разработчик и бесплатная бета — даты были бы враньём."
+        note="Три шага. Без дат, потому что это один разработчик и ранняя стадия — даты были бы враньём."
       />
 
       <div className="space-y-3">
@@ -97,9 +97,7 @@ export default function Roadmap() {
                   <li key={item} className="flex items-start gap-2.5 text-[13.5px] leading-[1.6] text-muted">
                     <CheckIcon
                       size={13}
-                      className={`mt-[3px] shrink-0 ${
-                        step.state === "live" ? "text-accent" : "text-[#4b5058]"
-                      }`}
+                      className="mt-[3px] shrink-0 text-[#4b5058]"
                     />
                     {item}
                   </li>
@@ -112,13 +110,13 @@ export default function Roadmap() {
                     const Icon = ICONS[p];
                     const isWin = p === "windows";
                     const caption =
-                      p === "windows" ? "стабильно" : p === "apple" ? "macOS · тест" : `${p[0].toUpperCase()}${p.slice(1)} · тест`;
+                      p === "windows" ? "Windows" : p === "apple" ? "macOS" : `${p[0].toUpperCase()}${p.slice(1)}`;
                     return (
                       <span
                         key={p}
                         className={`inline-flex items-center gap-1.5 rounded border px-2 py-[3px] text-[10.5px] ${
                           isWin
-                            ? "border-line bg-[#14161a] text-text"
+                            ? "border-line bg-[#14161a] text-muted"
                             : "border-line/70 border-dashed bg-transparent text-dim"
                         }`}
                       >

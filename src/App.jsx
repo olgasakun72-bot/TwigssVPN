@@ -1,7 +1,6 @@
 import Header from "./components/Header.jsx";
 import Hero from "./components/Hero.jsx";
 import Features from "./components/Features.jsx";
-import Pet from "./components/Pet.jsx";
 import Roadmap from "./components/Roadmap.jsx";
 import Pricing from "./components/Pricing.jsx";
 import Faq from "./components/Faq.jsx";
@@ -20,7 +19,6 @@ export default function App() {
       <main>
         <Hero />
         <Features />
-        <Pet />
         <Roadmap />
         <Pricing />
         <Faq />

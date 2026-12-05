@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { site } from "../config.js";
-import { Twigs, useBlink } from "./Twigs.jsx";
-import { CopyIcon, CheckIcon, ArrowIcon, WindowsIcon } from "./Icons.jsx";
+import { CopyIcon, CheckIcon, ClockIcon, WindowsIcon } from "./Icons.jsx";
 
 const STRATEGIES = [
   { id: "split+split", label: "split_tcp + split_tls", hint: "по умолчанию" },
@@ -10,12 +8,11 @@ const STRATEGIES = [
   { id: "oob", label: "oob", hint: "эксперим." },
 ];
 
-/** Имитация окна программы: статус, адрес, стратегия и питомец. */
+/** Имитация окна программы: статус, адрес и выбор стратегии. */
 export function AppWindow() {
   const [running, setRunning] = useState(true);
   const [strategy, setStrategy] = useState("split+split");
   const [copied, setCopied] = useState(false);
-  const blink = useBlink();
 
   const copy = async () => {
     try {
@@ -28,14 +25,14 @@ export function AppWindow() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative min-w-0">
       <div className="card overflow-hidden shadow-[0_20px_60px_-40px_rgba(0,0,0,0.9)]">
         {/* заголовок окна */}
         <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
           <span className="size-[9px] rounded-full bg-[#2f333c]" />
           <span className="size-[9px] rounded-full bg-[#2f333c]" />
           <span className="size-[9px] rounded-full bg-[#2f333c]" />
-          <span className="mono ml-2 text-[11.5px] text-dim">tw1gss — v0.4.2</span>
+          <span className="mono ml-2 text-[11.5px] text-dim">tw1gss — v0.4</span>
           <span className="mono ml-auto hidden text-[11px] text-dim sm:block">Windows</span>
         </div>
 
@@ -113,34 +110,29 @@ export function AppWindow() {
             </div>
           </div>
 
-          {/* питомец */}
-          <div className="mt-4 flex items-center gap-3 rounded-lg border border-dashed border-line px-3 py-2.5">
-            <div className="grid size-11 place-items-center rounded-md bg-[#14161a]">
-              <Twigs size={38} mood={running ? "idle" : "idle"} blink={blink || !running} />
-            </div>
+          {/* честная приписка вместо логов */}
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-dashed border-line px-3 py-2.5">
             <div className="min-w-0">
-              <p className="text-[12px] text-text">Твигс рядом</p>
+              <p className="text-[12px] text-text">Журнал соединений не ведётся</p>
               <p className="truncate text-[11.5px] text-dim">
-                {running ? "Скучает. Погладьте, если что." : "Спит, пока прокси выключен."}
+                {running ? "Сайты и IP не записываются ни на диск, ни наружу." : "Прокси остановлен, трафик идёт напрямую."}
               </p>
             </div>
+            <span className="mono shrink-0 rounded border border-line px-2 py-0.5 text-[10px] text-dim">
+              логи: выкл
+            </span>
           </div>
         </div>
       </div>
 
-      <a
-        href={site.download}
-        target="_blank"
-        rel="noreferrer"
-        className="mono mt-3 flex items-center justify-between rounded-lg px-1 text-[11px] text-dim transition-colors hover:text-muted"
-      >
+      <p className="mono mt-3 flex items-center justify-between gap-3 rounded-lg px-1 text-[11px] text-dim">
         <span className="inline-flex items-center gap-1.5">
-          <WindowsIcon size={11} /> tw1gss-0.4.2-win64.zip
+          <WindowsIcon size={11} /> tw1gss-win64.zip
         </span>
-        <span className="inline-flex items-center gap-1">
-          14 МБ <ArrowIcon size={12} />
+        <span className="inline-flex items-center gap-1.5 text-[#8a8f98]">
+          <ClockIcon size={11} /> сборка в разработке
         </span>
-      </a>
+      </p>
     </div>
   );
 }
