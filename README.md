@@ -15,9 +15,10 @@
 Одноразовая настройка в репозитории:
 
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-   Воркфлоу тоже пытается включить Pages сам (`enablement: true` в
-   `configure-pages`), но это сработает только если у Actions есть право
-   `pages: write` и Pages разрешён для репозитория.
+   Воркфлоу пытается включить Pages сам (`enablement: true` в
+   `configure-pages`); если прав не хватает, сборка всё равно проходит, а в
+   Summary висит инструкция. После включения — Actions → «Deploy to GitHub Pages»
+   → **Run workflow**.
 2. Если нужно — **Settings → General → Change visibility → Public**: GitHub Pages
    недоступен для приватных репозиториев на бесплатном плане. Внутренние Pages
    для приватных репозиториев доступны только на GitHub Enterprise Cloud.
@@ -109,7 +110,7 @@ assets-src/
 | Симптом | Причина и что делать |
 | --- | --- |
 | В Actions нет воркфлоу | Пуш ушёл в ветку, отличную от `main`. Слейте изменения в `main` или запустите воркфлоу вручную (workflow_dispatch). |
-| Шаг `configure-pages` падает с «Get Pages site failed / Not Found» | Pages не включён: Settings → Pages → Source: **GitHub Actions**. |
+| В Summary «Сайт собран, но не опубликован» | Pages не включён: Settings → Pages → Source: **GitHub Actions**, затем перезапустить воркфлоу. |
 | Открывается 404 | Репозиторий приватный, а Pages доступен только для публичных (на бесплатном плане). |
 | Белый экран, в консоли 404 на `/assets/...` | Сборка сделана без `--base "/<repo>/"`. Воркфлоу подставляет base сам. |
 | Стили не применились после смены base | Ассеты хешированные — обновите страницу с очисткой кеша. |
