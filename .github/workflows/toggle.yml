@@ -1,0 +1,17 @@
+name: Toggle Pages source
+on: workflow_dispatch
+permissions:
+  pages: write
+  contents: read
+jobs:
+  toggle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Switch Pages to Actions build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          gh api "repos/$GITHUB_REPOSITORY/pages" || true
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow || true
+          gh api "repos/$GITHUB_REPOSITORY/pages" || true
